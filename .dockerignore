@@ -1,0 +1,38 @@
+# ==========================================
+# Docker 构建时忽略的文件
+# ==========================================
+
+# 依赖和构建产物
+**/node_modules/
+**/dist/
+**/dist-electron/
+**/release/
+**/.electron-cache/
+
+# 环境变量（通过 docker-compose 注入）
+**/.env
+**/.env.*
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 测试和 QA 截图
+**/tests/
+**/qa/
+
+# 临时文件
+*.log
+tmp/
+temp/

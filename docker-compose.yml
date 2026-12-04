@@ -1,0 +1,71 @@
+# ==========================================
+# 费曼学习平台 - Docker Compose 编排
+# 第16次课：一键启动全栈应用
+#
+# 启动命令：
+#   docker compose up -d
+# 查看日志：
+#   docker compose logs -f
+# 停止服务：
+#   docker compose down
+# ==========================================
+
+services:
+  # ---------- MongoDB 数据库 ----------
+  mongo:
+    image: mongo:7
+    container_name: feynman-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: feynman_platform
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh --quiet
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ---------- 后端 API 服务 ----------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: feynman-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=production
+      - MONGO_URI=mongodb://mongo:27017/feynman_platform
+      - JWT_SECRET=${JWT_SECRET:-please-change-this-to-a-strong-random-string-at-least-32-chars}
+      - PORT=3000
+      # AI 服务密钥（可选）
+      - BAIDU_APP_ID=${BAIDU_APP_ID:-}
+      - BAIDU_API_KEY=${BAIDU_API_KEY:-}
+      - BAIDU_SECRET_KEY=${BAIDU_SECRET_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - QIANFAN_ACCESS_KEY=${QIANFAN_ACCESS_KEY:-}
+      - QIANFAN_SECRET_KEY=${QIANFAN_SECRET_KEY:-}
+
+  # ---------- 前端 Web 服务 ----------
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: feynman-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
+    driver: local

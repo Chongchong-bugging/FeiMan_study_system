@@ -1,0 +1,6 @@
+.app-experience { position: fixed; z-index: 10000; bottom: 20px; right: 20px; display: flex; align-items: center; gap: 16px; width: min(520px, calc(100vw - 32px)); padding: 18px 20px; background: #fffef8; color: #29483c; border: 1px solid #dce3d7; border-radius: 16px; box-shadow: 0 8px 32px #253b2520; }
+.app-experience strong { font-size: 14px; }
+.app-experience p { margin: 6px 0 0; font-size: 12px; line-height: 1.6; }
+.app-experience button { flex-shrink: 0; padding: 9px 12px; border: 0; border-radius: 8px; background: #29483c; color: white; cursor: pointer; }
+.app-experience .app-experience-close { background: transparent; color: #29483c; padding: 4px; font-size: 22px; }
+@media (max-width: 520px) { .app-experience { bottom: 16px; right: 16px; gap: 10px; padding: 14px; } }

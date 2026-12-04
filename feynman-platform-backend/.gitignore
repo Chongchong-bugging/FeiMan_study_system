@@ -1,5 +1,6 @@
 # 依赖包目录：体积大且可由 npm install 重新生成，不需要提交到 Git
 node_modules
+.npm-cache/
 
 # 数据库连接地址与密码只保存在本地
 .env
@@ -14,3 +15,7 @@ npm-debug.log*
 .DS_Store
 .vscode/
 .idea/
+
+# 私有文档正文与向量只保存在本机
+vector_store/
+*.tmp

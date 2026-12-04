@@ -1,0 +1,70 @@
+/* 桌面端自绘标题栏：只在 Electron 窗口里出现（html.desktop-chrome）。
+   高度固定 38px，样式沿用工作区的苔绿纸感，但比主界面更浅，避免抢内容。 */
+:root { --title-bar-height: 38px; }
+
+.title-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1200;
+  height: var(--title-bar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 0 14px;
+  background: linear-gradient(180deg, #fdfdfb, #f5f7f0);
+  border-bottom: 1px solid #e3e8dd;
+  box-shadow: 0 1px 0 #ffffffb3 inset;
+  color: #4a5f42;
+  user-select: none;
+  -webkit-app-region: drag;
+}
+
+.title-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.title-bar-mark { font: 700 15px/1 var(--font-editorial); color: #34533a; letter-spacing: .5px; }
+.title-bar-name { font-size: 12px; font-weight: 600; letter-spacing: .4px; color: #45593e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.title-bar-menu-wrap { position: relative; -webkit-app-region: no-drag; }
+.title-bar-menu {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 24px; padding: 0 10px;
+  border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: #61785a;
+  font-family: inherit; font-size: 11px; letter-spacing: .3px;
+  cursor: default;
+}
+.title-bar-menu:hover, .title-bar-menu[aria-expanded="true"] { background: #eef1e8; border-color: #e0e6da; color: #3b5535; }
+.title-bar-menu-dots { font-size: 13px; letter-spacing: 0; line-height: 1; }
+
+.title-bar-dropdown {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 1300;
+  min-width: 196px; padding: 6px;
+  display: grid; gap: 2px;
+  background: #fffefa; border: 1px solid #dfe4d9; border-radius: 10px;
+  box-shadow: 0 14px 32px #2c3f301f;
+}
+.title-bar-item {
+  width: 100%; padding: 8px 10px;
+  border: 0; border-radius: 6px; background: transparent;
+  color: #4a5f42; font-family: inherit; font-size: 12px; text-align: left;
+  cursor: default;
+}
+.title-bar-item:hover { background: #eff2e9; color: #2f4a2e; }
+.title-bar-item-quit:hover { background: #fbece8; color: #a04f44; }
+
+.title-bar-controls { display: flex; align-items: center; gap: 2px; -webkit-app-region: no-drag; }
+.title-bar-button {
+  width: 38px; height: 30px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 6px; background: transparent;
+  color: #5f7358; cursor: default;
+  transition: background .15s, color .15s;
+}
+.title-bar-button:hover { background: #e8ede1; color: #31452b; }
+.title-bar-close:hover { background: #b8534a; color: #fffdf7; }
+
+/* 标题栏是 fixed 覆盖层，给主界面留出同等高度的顶部空间 */
+.desktop-chrome .app-shell { padding-top: var(--title-bar-height); }
+.desktop-chrome .app-shell .sidebar { top: var(--title-bar-height); height: calc(100dvh - var(--title-bar-height)); }
+.desktop-chrome .app-shell .main-content { min-height: calc(100dvh - 72px - var(--title-bar-height)); }
+.desktop-chrome .authentication-shell { padding-top: var(--title-bar-height); }

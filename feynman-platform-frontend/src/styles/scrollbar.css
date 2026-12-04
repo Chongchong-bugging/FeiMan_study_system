@@ -1,0 +1,19 @@
+/* 全站滚动条：细、圆角、苔绿拇指，轨道透明。
+   系统默认那条灰底加箭头的滚动条在桌面窗口里很突兀，这里统一成纸感配色。
+   只用 ::-webkit-scrollbar（Electron / Chrome / Edge 都支持），
+   同时各组件里不再设 scrollbar-width / scrollbar-color，否则 Chromium 会忽略下面这些规则。 */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #c7d2bd;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #a8b79c; background-clip: content-box; }
+::-webkit-scrollbar-thumb:active { background: #8ea182; background-clip: content-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* 深色界面（知识地球、知识宇宙）用深底滚动条，避免浅色拇指在星空上发亮 */
+.universe-page ::-webkit-scrollbar-thumb { background: #4d5f57; background-clip: content-box; }
+.universe-page ::-webkit-scrollbar-thumb:hover { background: #6b7f74; background-clip: content-box; }

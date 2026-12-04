@@ -1,0 +1,135 @@
+/* 个人中心：资料编辑 + 学习数据汇总。沿用 workspace 的苔绿色编辑风，不新造配色。 */
+.app-shell .page.innovation-page.account-page { max-width: 1160px; }
+
+.account-grid { display: grid; grid-template-columns: minmax(0, 318px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.account-stats { display: grid; gap: 14px; align-content: start; }
+
+.account-panel {
+  background: #fffefa; border: 1px solid #e2e7dc; border-radius: 13px;
+  padding: 19px 20px; box-shadow: 0 1px 2px #2c3f3005;
+}
+.account-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.account-panel-head h2 { margin: 0; font: 650 14px/1.4 var(--font-editorial); color: #2c3f30; }
+.account-panel-head span { font-size: 10.5px; color: #8b987f; white-space: nowrap; }
+
+/* ── 左：账号资料 ── */
+.account-profile { position: sticky; top: 18px; }
+.account-face { display: flex; align-items: center; gap: 13px; padding-bottom: 16px; border-bottom: 1px solid #eef1e8; }
+.account-face-avatar {
+  display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0;
+  border-radius: 50%; background: linear-gradient(140deg, #cfe0c2, #a9c49a);
+  color: #2f4a2a; font: 650 20px/1 var(--font-editorial);
+}
+.account-face-text { min-width: 0; }
+.account-face-text h2 { margin: 0; font: 650 17px/1.3 var(--font-editorial); color: #2c3f30; }
+.account-face-text p { margin: 3px 0 0; font-size: 12px; color: #687d5b; overflow: hidden; text-overflow: ellipsis; }
+.account-since { display: block; margin-top: 6px; font-size: 10.5px; color: #93a186; }
+
+.account-form { display: grid; gap: 7px; margin-top: 16px; }
+.account-field-row { display: flex; gap: 8px; }
+.account-field-row input {
+  flex: 1; min-width: 0; height: 38px; padding: 0 11px;
+  border: 1px solid #dfe4d9; border-radius: 8px; background: #fff;
+  color: #2c3f30; font-size: 13px; font-family: inherit;
+}
+.account-field-row input:focus { border-color: #89af7d; outline: none; box-shadow: 0 0 0 3px #89af7d26; }
+.account-field-row .button { min-height: 38px; padding: 0 14px; }
+
+.account-security { margin-top: 16px; padding-top: 14px; border-top: 1px solid #eef1e8; }
+.account-security > summary {
+  display: flex; align-items: center; gap: 6px; cursor: pointer;
+  font-size: 12.5px; font-weight: 600; color: #4b6642; list-style: none;
+}
+.account-security > summary::-webkit-details-marker { display: none; }
+.account-security > summary::before { content: '▸'; color: #8b987f; }
+.account-security[open] > summary::before { content: '▾'; }
+.account-security-form { display: grid; gap: 6px; margin-top: 12px; }
+.account-security-form input {
+  height: 36px; padding: 0 11px; border: 1px solid #dfe4d9; border-radius: 8px;
+  background: #fff; color: #2c3f30; font-size: 13px; font-family: inherit;
+}
+.account-security-form .button { margin-top: 6px; justify-self: start; }
+
+.account-notice {
+  margin: 0 0 14px; padding: 9px 13px; border-radius: 8px;
+  background: #eef4e8; border: 1px solid #d7e3cb; color: #3f5c34; font-size: 12px;
+}
+.account-error { margin: 2px 0 0; color: #a95950; font-size: 11.5px; }
+.account-hint { margin: 14px 0 0; font-size: 10.5px; line-height: 1.75; color: #93a186; }
+.account-loading {
+  margin: 0; padding: 22px; text-align: center; border: 1px dashed #dfe4d9;
+  border-radius: 12px; background: #fffefa; color: #7d8b73; font-size: 12.5px;
+}
+.account-empty {
+  margin: 0; padding: 16px; border: 1px dashed #dfe4d9; border-radius: 12px;
+  color: #7d8b73; font-size: 12px; text-align: center;
+}
+.account-empty a { color: #426348; text-decoration: underline; }
+
+/* ── 右：数字与图表 ── */
+.account-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; }
+.account-metric {
+  display: grid; gap: 2px; padding: 14px 15px;
+  background: #fffefa; border: 1px solid #e2e7dc; border-radius: 12px;
+}
+.account-metric-value { font-size: 22px; font-weight: 650; line-height: 1.2; letter-spacing: -.5px; color: #2f4a2a; }
+.account-metric-label { font-size: 11.5px; color: #687d5b; }
+.account-metric-hint { font-size: 10.5px; color: #8b987f; }
+
+.account-radar { display: block; width: 100%; max-width: 280px; margin: 4px auto 0; }
+.account-chart { padding-bottom: 14px; }
+.account-distribution { display: grid; gap: 2px; }
+.account-activity { display: grid; gap: 2px; }
+.radar-ring { fill: none; stroke: #e3e8dd; stroke-width: 1; }
+.radar-axis { stroke: #ecefe6; stroke-width: 1; }
+.radar-shape { fill: #7fa06f33; stroke: #5f8250; stroke-width: 1.6; stroke-linejoin: round; }
+.radar-dot { fill: #4f7344; }
+.radar-label { font-size: 10px; fill: #687d5b; font-family: inherit; }
+.radar-value { fill: #39512f; font-weight: 600; }
+.account-radar-empty { margin: 8px 0; padding: 14px; border: 1px dashed #dfe4d9; border-radius: 10px; color: #8b987f; font-size: 11.5px; line-height: 1.7; }
+
+.account-dist-stack { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: #eef1e8; }
+.account-dist-seg { display: block; height: 100%; }
+.account-dist-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 12px; color: #687d5b; }
+.account-dist-item b { color: #39512f; font-weight: 600; }
+.account-dist-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; }
+.dist-mastered { background: #5f8f63; }
+.dist-learning { background: #c9a24a; }
+.dist-idle { background: #c6cdbd; }
+
+.account-bars { display: flex; align-items: flex-end; gap: 3px; height: 72px; margin-top: 6px; }
+.account-bar { flex: 1; display: flex; align-items: flex-end; height: 100%; background: #f2f4ee; border-radius: 2px; }
+.account-bar-fill { display: block; width: 100%; border-radius: 2px; background: linear-gradient(180deg, #8fae7c, #5f8250); }
+
+/* 顶栏账号胶囊现在可点，给一点可点的反馈 */
+.account-chip { transition: background .18s, border-color .18s; }
+.account-chip:hover { background: #f0f3eb; border-color: #ccd9c8; }
+.app-shell .sidebar-footer-link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell .sidebar-footer-link:hover { color: #426348; text-decoration: underline; }
+
+@media (max-width: 1040px) {
+  .account-grid { grid-template-columns: 1fr; }
+  .account-profile { position: static; }
+}
+@media (max-width: 560px) {
+  .account-panel { padding: 16px; }
+  .account-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .account-bars { height: 56px; gap: 2px; }
+  .account-face-avatar { width: 44px; height: 44px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-chip { transition: none; }
+}
+/* 桌面端信息：只有 Electron 里 window.feynmanDesktop 存在时才渲染 */
+.account-desktop { margin-top: 18px; padding-top: 16px; border-top: 1px dashed #dfe4d9; }
+.account-desktop h3 { margin: 0 0 10px; font-family: var(--font-editorial); font-size: 15px; font-weight: 600; color: #2c3f30; }
+.account-desktop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 0; }
+.account-desktop-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.account-desktop-item dt { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a9784; }
+.account-desktop-item dd { margin: 0; font-size: 13px; color: #39512f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-desktop-backend { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.account-desktop-state { font-size: 12px; color: #687d5b; }
+.account-desktop-state.state-ok { color: #3d6b45; }
+.account-desktop-state.state-down { color: #a35a3a; }
+.account-desktop-state.state-checking { color: #8a7a4a; }
+.account-desktop-state.state-idle { color: #8a9784; }

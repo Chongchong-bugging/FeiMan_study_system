@@ -1,0 +1,553 @@
+/* ══════════════════════════════════════════════════════════
+   AI 追问训练 / 同步中心
+   统一接入 workspace 设计令牌，与知识库、图谱等页面同一套视觉语言。
+   注意：本文件在 main.jsx 中最先导入，所有规则必须带 .app-shell 前缀
+   才能压过后续的 index.css / workspace.css。
+   ══════════════════════════════════════════════════════════ */
+
+/* ── 页面骨架 ── */
+/* 必须用 .page.innovation-page 提到 (0,3,0)：workspace.css 的 .app-shell .page
+   与本文件同为 (0,2,0) 且导入更晚，只写 .innovation-page 会被 max-width:1370px 覆盖。 */
+.app-shell .page.innovation-page { max-width: 1240px; }
+
+/* ── 页头：左标题右操作，与 .library-heading / .rag-heading 同一套排版 ── */
+.app-shell .innovation-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 20px;
+  margin: 4px 0 24px; padding-bottom: 22px;
+  border-bottom: 1px solid #e3e9dc;
+}
+.app-shell .innovation-head > div { min-width: 0; }
+.app-shell .innovation-head .overline { display: block; }
+.app-shell .innovation-head h1 {
+  margin: 12px 0 10px;
+  font: 650 32px/1.4 var(--font-editorial);
+  color: #293924; letter-spacing: -1px;
+}
+.app-shell .innovation-head p:not([class]) {
+  margin: 0; max-width: 62ch;
+  font-size: 13px; line-height: 1.85; color: var(--workspace-secondary);
+}
+.app-shell .innovation-head-actions { margin: 0; flex-shrink: 0; align-items: center; }
+
+/* ── 统计条：与首页 .library-summary 同一套外观 ── */
+.app-shell .innovation-stats {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  align-items: center; gap: 0;
+  margin: 22px 0 20px; padding: 18px 24px;
+  background: var(--workspace-surface);
+  border: 1px solid #dfe4d9; border-radius: 12px;
+  box-shadow: var(--workspace-shadow);
+  font-size: 12px; color: var(--workspace-secondary);
+}
+.app-shell .innovation-stats > span { padding-left: 22px; border-left: 1px solid #f0f2ed; }
+.app-shell .innovation-stats > span:first-child { padding-left: 0; border-left: 0; }
+.app-shell .innovation-stats strong {
+  display: block; margin-bottom: 5px;
+  font: 600 25px/1 var(--font-editorial); color: #31452b;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .innovation-stats > span:last-child {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11px; color: #7d8f72; white-space: nowrap;
+}
+.app-shell .innovation-stats > span:last-child::before {
+  content: ''; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%;
+  background: #8eaa7d; box-shadow: 0 0 0 3px #8eaa7d1f;
+}
+/* 有需要处理的笔记时，把那一格数字染成琥珀色 */
+.app-shell .innovation-stats > span[data-tone='warn'] strong { color: #8d6a26; }
+
+/* ── 卡片 ── */
+.app-shell .innovation-card {
+  margin: 16px 0; padding: 24px;
+  background: var(--workspace-surface);
+  border: 1px solid #dfe4d9; border-radius: 12px;
+  box-shadow: var(--workspace-shadow);
+}
+.app-shell .innovation-card-heading {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+  margin-bottom: 6px; padding-bottom: 15px; border-bottom: 1px solid #f0f2ed;
+}
+.app-shell .innovation-card-heading h2,
+.app-shell .innovation-card-heading a {
+  font: 600 19px/1.6 var(--font-editorial); color: #34472e; letter-spacing: -.2px;
+}
+.app-shell .innovation-card-heading a:hover { color: var(--workspace-primary); }
+/* 卡片内没写 class 的段落：不给这条规则的话会继承 16px，和周围 12px 的文字格格不入 */
+.app-shell .innovation-card > p:not([class]) {
+  margin: 10px 0 0; font-size: 12px; line-height: 1.85; color: var(--workspace-secondary);
+}
+.app-shell .innovation-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+.app-shell .innovation-hint { margin: 12px 0 0; font-size: 11.5px; line-height: 1.85; color: #7d8f72; }
+
+/* ── 表单控件：不再露出浏览器原生下拉框 ── */
+.app-shell .innovation-page :is(select, input[type='text'], input[type='search']) {
+  padding: 11px 12px;
+  background: var(--workspace-surface);
+  border: 1px solid #dfe4d9; border-radius: 8px;
+  color: #475d40; font-size: 12px; font-family: inherit;
+  box-shadow: inset 0 1px 2px #2c3f3003;
+  transition: border-color .18s ease;
+}
+.app-shell .innovation-page select:hover { border-color: var(--workspace-border-strong); }
+.app-shell .innovation-page select { max-width: 100%; }
+.app-shell .innovation-actions label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--workspace-secondary);
+}
+
+/* ── 同步状态标签 ── */
+.app-shell .sync-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 20px;
+  background: #eaf0e4; color: #426348;
+  font: 500 10px/1.5 var(--font-editorial); letter-spacing: .2px; white-space: nowrap;
+}
+.app-shell .sync-label::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.app-shell .sync-label.pending { background: #f9f0dd; color: #8d6a26; }
+.app-shell .sync-label.conflict, .app-shell .sync-label.blocked { background: #fae7e0; color: #a3503c; }
+
+/* ── 训练页排版 ── */
+.app-shell .training-grid { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 22px; align-items: start; }
+
+/* 未开始时的设置面板：左选笔记、右定轮数，顶部一行说清流程 */
+/* 用 .innovation-card.training-setup 提到 (0,3,0)：否则媒体查询里靠后的
+   .app-shell .innovation-card { padding } 会按源码顺序反超，破坏通栏头/身的布局 */
+.app-shell .innovation-card.training-setup { padding: 0; overflow: hidden; }
+.app-shell .setup-head {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+  padding: 18px 22px; background: linear-gradient(140deg, var(--workspace-tint), var(--workspace-surface-soft));
+  border-bottom: 1px solid #e0e7d8;
+}
+.app-shell .setup-head h2 { margin: 0; font: 600 17px/1.5 var(--font-editorial); color: #2f4229; letter-spacing: -.3px; }
+.app-shell .setup-steps {
+  display: flex; align-items: center; gap: 9px;
+  margin: 0; padding: 0; list-style: none;
+  font: 500 11px/1 var(--font-editorial); color: #6a8063;
+}
+.app-shell .setup-steps li { display: flex; align-items: center; gap: 9px; counter-increment: setup-step; }
+.app-shell .setup-steps { counter-reset: setup-step; }
+.app-shell .setup-steps { counter-reset: setup-step; }
+.app-shell .setup-steps li::before {
+  content: counter(setup-step);
+  display: grid; place-items: center; width: 18px; height: 18px; flex-shrink: 0;
+  border-radius: 50%; background: #fffefac4; border: 1px solid #cdd9c4;
+  font: 600 9px/1 var(--font-editorial); color: #4d7440;
+}
+.app-shell .setup-body { display: grid; grid-template-columns: minmax(0, 1fr) 196px; gap: 22px; padding: 20px 22px 22px; }
+.app-shell .setup-picker { min-width: 0; }
+.app-shell .setup-picker .field-label b {
+  margin-left: 8px; padding: 1px 7px; border-radius: 20px;
+  background: #eaf0e4; color: #4d7440;
+  font: 600 10px/1.7 var(--font-editorial); font-variant-numeric: tabular-nums;
+}
+.app-shell .note-picker {
+  display: grid; gap: 6px; max-height: 292px; overflow-y: auto;
+  padding-right: 4px;
+}
+.app-shell .note-option {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 13px; text-align: left; cursor: pointer;
+  background: #fbfcf9; border: 1px solid #e3e9dc; border-radius: 9px;
+  transition: border-color .16s ease, background .16s ease;
+}
+.app-shell .note-option:hover:not(:disabled) { border-color: var(--workspace-border-strong); background: #f5f7f1; }
+.app-shell .note-option:disabled { opacity: .6; cursor: wait; }
+.app-shell .note-option[aria-pressed='true'] {
+  background: var(--workspace-tint); border-color: #a4b68b;
+  box-shadow: inset 0 0 0 1px #a4b68b40;
+}
+.app-shell .note-option-title {
+  flex: 1; min-width: 0;
+  font: 500 13px/1.5 var(--font-editorial); color: #34472e;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.app-shell .note-option[aria-pressed='true'] .note-option-title { font-weight: 650; color: #2b4126; }
+.app-shell .note-option-status {
+  flex-shrink: 0; padding: 3px 9px; border-radius: 20px;
+  background: #f0f2eb; color: #65765b;
+  font: 500 10px/1.5 var(--font-editorial); white-space: nowrap;
+}
+.app-shell .note-option-status.in_progress { background: #f9f0dd; color: #8d6a26; }
+.app-shell .note-option-status.mastered { background: #e5eede; color: #3f6237; }
+.app-shell .note-option-warn {
+  flex-shrink: 0; padding: 3px 9px; border-radius: 20px;
+  background: #fae7e0; color: #a3503c;
+  font: 500 10px/1.5 var(--font-editorial); white-space: nowrap;
+}
+.app-shell .setup-picker-empty {
+  margin: 0; padding: 30px 16px; text-align: center;
+  background: #fbfcf9; border: 1px dashed #d3ddc8; border-radius: 10px;
+  font-size: 12.5px; line-height: 1.9; color: var(--workspace-secondary);
+}
+.app-shell .setup-side { display: grid; gap: 8px; align-content: start; }
+.app-shell .setup-side > select { width: 100%; }
+.app-shell .setup-start { width: 100%; margin-top: 8px; justify-content: center; }
+
+/* 进行中的训练：标题 + 轮次进度条 + 说明，收进一张浅色面板 */
+.app-shell .session-head {
+  margin: 0 0 22px; padding: 20px 22px;
+  background: linear-gradient(140deg, var(--workspace-tint), var(--workspace-surface-soft));
+  border: 1px solid #d9e1ce; border-radius: 12px;
+  box-shadow: inset 0 1px 0 #fffefac4;
+}
+.app-shell .session-head .innovation-card-heading { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.app-shell .session-progress { height: 4px; margin-top: 15px; border-radius: 4px; background: #dde4d5; overflow: hidden; }
+.app-shell .session-progress > i {
+  display: block; height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, #8eaa7d, #426348);
+  transition: width .4s ease;
+}
+.app-shell .session-head .innovation-hint { margin-top: 13px; }
+
+/* 对话记录改成时间轴：左侧一条竖线，每轮一个节点 */
+.app-shell .training-transcript { position: relative; padding-left: 24px; }
+.app-shell .training-transcript::before {
+  content: ''; position: absolute; left: 4px; top: 22px; bottom: 22px; width: 2px;
+  border-radius: 2px; background: linear-gradient(180deg, #cdd9c4, #e8ede2);
+}
+.app-shell .training-transcript .training-turn { position: relative; }
+.app-shell .training-transcript .training-turn::before {
+  content: ''; position: absolute; left: -23px; top: 24px;
+  width: 8px; height: 8px; border-radius: 50%; background: #8eaa7d;
+}
+.app-shell .training-transcript .training-turn.answer::before { background: #b9c6ab; }
+
+/* ── 训练对话轮次 ── */
+.app-shell .training-turn {
+  position: relative; margin: 14px 0; padding: 18px 20px;
+  background: linear-gradient(150deg, #f2f6ec, #f7f9f3);
+  border: 1px solid #e0e7d8; border-left: 3px solid #8eaa7d;
+  border-radius: 4px 12px 12px 4px;
+  font-size: 13px; line-height: 1.95; color: #3e4e39;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.app-shell .training-turn.answer {
+  background: var(--workspace-surface);
+  border: 1px solid #dfe4d9; border-left: 3px solid #b9c6ab;
+}
+.app-shell .training-turn strong {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 11px;
+  font: 600 10px/1 var(--font-editorial);
+  letter-spacing: 1.1px; text-transform: uppercase;
+  color: #6a8063;
+}
+.app-shell .training-turn strong::before {
+  content: ''; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%;
+  background: #8eaa7d;
+}
+.app-shell .training-turn.answer strong { color: #7d8f72; }
+.app-shell .training-turn.answer strong::before { background: #b9c6ab; }
+
+/* ── 回答输入框 ── */
+.app-shell .training-answer {
+  display: block; box-sizing: border-box; width: 100%; min-height: 176px;
+  margin-top: 4px; padding: 15px 16px; resize: vertical;
+  background: #fffefa; border: 1px solid #dfe4d9; border-radius: 10px;
+  color: #3c4e36; font: inherit; font-size: 13.5px; line-height: 1.9;
+  box-shadow: inset 0 1px 2px #2c3f3003;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.app-shell .training-answer:hover { border-color: var(--workspace-border-strong); }
+.app-shell .training-answer:focus { border-color: var(--workspace-focus); box-shadow: 0 0 0 3px #34533a0d; outline: none; }
+.app-shell .training-answer:disabled { background: #f6f7f3; color: #8b9883; cursor: not-allowed; }
+
+/* ── 引用原文 ── */
+.app-shell .training-sources { margin: 4px 0 14px; }
+.app-shell .training-sources details { border-bottom: 1px solid #eef0eb; }
+.app-shell .training-sources details:last-child { border-bottom: 0; }
+.app-shell .training-sources summary {
+  padding: 11px 2px; cursor: pointer; list-style: none;
+  font-size: 11.5px; color: var(--workspace-secondary);
+  transition: color .18s ease;
+}
+.app-shell .training-sources summary::-webkit-details-marker { display: none; }
+.app-shell .training-sources summary::before { content: '▸ '; color: #94a688; }
+.app-shell .training-sources details[open] summary::before { content: '▾ '; }
+.app-shell .training-sources summary:hover { color: var(--workspace-primary); }
+.app-shell .training-sources blockquote {
+  margin: 0 0 12px; padding: 13px 16px;
+  background: #f7f9f3; border-left: 2px solid #b9cbae; border-radius: 0 8px 8px 0;
+  font-size: 12.5px; line-height: 1.9; color: #4a5c44;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.app-shell .training-sources small { display: block; margin-bottom: 12px; font-size: 10px; color: #9aa88f; }
+
+/* ── 知识缺口报告 ── */
+.app-shell .training-report h2 {
+  margin: 0 0 12px; padding-bottom: 14px; border-bottom: 1px solid #f0f2ed;
+  font: 600 20px/1.5 var(--font-editorial); color: #2f4229; letter-spacing: -.3px;
+}
+.app-shell .training-report h3 {
+  margin: 24px 0 10px;
+  font: 600 10px/1 var(--font-editorial);
+  letter-spacing: 1.4px; text-transform: uppercase; color: #6a8063;
+}
+.app-shell .training-report h4 { margin: 16px 0 6px; font: 600 14px/1.6 var(--font-editorial); color: #3c4e36; }
+.app-shell .innovation-card.training-report > p { margin: 0; font-size: 13px; line-height: 1.95; color: #4a5c44; }
+.app-shell .training-report ul { margin: 0; padding-left: 20px; }
+.app-shell .training-report li { margin: 7px 0; font-size: 12.5px; line-height: 1.85; color: #4a5c44; }
+.app-shell .training-report li::marker { color: #94a688; }
+.app-shell .training-report blockquote {
+  margin: 10px 0; padding: 12px 16px;
+  background: #f7f9f3; border-left: 2px solid #b9cbae; border-radius: 0 8px 8px 0;
+  font-size: 12.5px; line-height: 1.9; color: #4a5c44;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.app-shell .training-report blockquote + p { margin: 8px 0 0; font-size: 12.5px; color: #55694e; }
+.app-shell .training-report small { display: block; margin-top: 6px; font-size: 10px; color: #9aa88f; }
+
+/* ── 最近训练记录 ── */
+.app-shell .training-history h3 {
+  margin: 0 0 4px;
+  font: 600 10px/1 var(--font-editorial);
+  letter-spacing: 1.4px; text-transform: uppercase; color: #6a8063;
+}
+/* 两类按钮在 DOM 里结构相同（都是 aside 的直接子 button），
+   只能靠“是否含 strong”区分：含 strong 的是训练记录卡片，不含的是「刷新记录」文字按钮。 */
+.app-shell .training-history button {
+  display: block; box-sizing: border-box; width: 100%; text-align: left;
+  margin-top: 10px; padding: 15px 16px;
+  background: var(--workspace-surface);
+  border: 1px solid #dfe4d9; border-radius: 10px;
+  box-shadow: var(--workspace-shadow); cursor: pointer; font-family: inherit;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.app-shell .training-history button:hover:not(:disabled) {
+  border-color: var(--workspace-border-strong); transform: translateY(-2px);
+  box-shadow: 0 3px 6px #2c3f3005, 0 12px 24px #2c3f300d;
+}
+.app-shell .training-history button:disabled { opacity: .55; cursor: wait; }
+.app-shell .training-history button:not(:has(strong)) {
+  margin: 4px 0 12px; padding: 7px 0;
+  background: none; border: 0; box-shadow: none;
+  color: var(--workspace-secondary); font-size: 11px;
+}
+.app-shell .training-history button:not(:has(strong)):hover:not(:disabled) {
+  color: var(--workspace-primary); transform: none; box-shadow: none;
+}
+.app-shell .training-history button strong {
+  display: block; margin-bottom: 6px;
+  font: 600 13.5px/1.5 var(--font-editorial); color: #34472e;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.app-shell .training-history button p { margin: 0; font-size: 11px; line-height: 1.7; color: var(--workspace-secondary); }
+.app-shell .training-history button small { display: block; margin-top: 7px; font-size: 10px; color: #9aa88f; font-variant-numeric: tabular-nums; }
+
+/* ── 同步中心：笔记列表 ── */
+/* 分组：需要处理的（冲突/受阻/待同步）排在已同步之前，问题不会被埋掉 */
+.app-shell .sync-group { margin-top: 26px; }
+.app-shell .sync-group:first-of-type { margin-top: 22px; }
+.app-shell .sync-group-title {
+  display: flex; align-items: center; gap: 9px;
+  margin: 0 0 13px;
+  font: 600 10px/1 var(--font-editorial);
+  letter-spacing: 1.5px; text-transform: uppercase; color: #6a8063;
+}
+.app-shell .sync-group-title > span {
+  padding: 2px 8px; border-radius: 20px; background: #eef0eb; color: #566d4e;
+  font: 600 10px/1.6 var(--font-editorial); font-variant-numeric: tabular-nums;
+  letter-spacing: 0; text-transform: none;
+}
+.app-shell .sync-group-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, #dfe4d9, transparent);
+}
+.app-shell .sync-group-title[data-tone='warn'] { color: #96702f; }
+.app-shell .sync-group-title[data-tone='warn'] > span { background: #f9f0dd; color: #8d6a26; }
+.app-shell .sync-list { display: grid; gap: 14px; }
+
+/* 全部正常时给一句明确反馈，而不是留一片空白 */
+.app-shell .sync-ok {
+  display: flex; align-items: center; gap: 9px;
+  margin: 22px 0 0; padding: 14px 18px;
+  background: #f1f7eb; border: 1px solid #d8e6ce; border-radius: 10px;
+  color: #3f6237; font-size: 12.5px; line-height: 1.7;
+}
+.app-shell .sync-ok > svg { flex-shrink: 0; color: #5c8a4c; }
+/* 下载/同步这类一次性动作的操作结果，紧贴页头出现 */
+.app-shell .sync-notice { margin: 14px 0 0; padding: 11px 15px; font-size: 12px; }
+
+/* 已同步的笔记收进折叠区：同步中心的重点是“出问题的”，不是“没问题的” */
+.app-shell .sync-settled { margin-top: 24px; border: 1px solid #e3e9dc; border-radius: 11px; background: #fbfcf9; overflow: hidden; }
+.app-shell .sync-settled > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; cursor: pointer; list-style: none;
+  font: 600 12px/1.5 var(--font-editorial); color: #5f7358;
+  transition: background .16s ease, color .16s ease;
+}
+.app-shell .sync-settled > summary::-webkit-details-marker { display: none; }
+.app-shell .sync-settled > summary::before { content: '▸'; margin-right: 2px; color: #94a688; transition: transform .18s ease; }
+.app-shell .sync-settled[open] > summary::before { content: '▾'; }
+.app-shell .sync-settled > summary:hover { background: #f4f7ef; color: #3d5c34; }
+.app-shell .sync-settled > summary > span:first-child { display: inline-flex; align-items: center; gap: 8px; flex: 1; }
+.app-shell .sync-settled > summary b {
+  padding: 2px 8px; border-radius: 20px; background: #eef0eb; color: #566d4e;
+  font: 600 10px/1.6 var(--font-editorial); font-variant-numeric: tabular-nums;
+}
+.app-shell .sync-settled-hint { font-weight: 500; font-size: 10.5px; color: #9aa88f; }
+.app-shell .sync-settled[open] .sync-settled-hint { display: none; }
+.app-shell .sync-settled-list {
+  display: grid; gap: 0; margin: 0; padding: 4px 0 8px;
+  list-style: none; border-top: 1px solid #e9eee3;
+  max-height: 340px; overflow-y: auto;
+ 
+}
+.app-shell .sync-settled-list > li {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 18px;
+}
+.app-shell .sync-settled-list > li + li { border-top: 1px solid #f2f5ee; }
+.app-shell .sync-settled-list > li:hover { background: #f4f7ef; }
+.app-shell .sync-settled-list i {
+  flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%;
+  background: #8eaa7d;
+}
+.app-shell .sync-settled-list a {
+  flex: 1; min-width: 0;
+  font: 500 12.5px/1.6 var(--font-editorial); color: #3d4f37;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.app-shell .sync-settled-list a:hover { color: var(--workspace-primary); text-decoration: underline; }
+.app-shell .sync-settled-list small {
+  flex-shrink: 0; font-size: 10px; color: #9aa88f; font-variant-numeric: tabular-nums;
+}
+
+/* 危险操作独立成区，不混在顶栏的日常按钮里 */
+.app-shell .sync-danger {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 14px;
+  margin-top: 30px; padding: 18px 22px;
+  background: #fbfaf8; border: 1px solid #ebe6e0; border-radius: 11px;
+}
+.app-shell .sync-danger > div { min-width: 0; }
+.app-shell .sync-danger h2 {
+  margin: 0 0 5px;
+  font: 600 10px/1 var(--font-editorial);
+  letter-spacing: 1.5px; text-transform: uppercase; color: #8a8378;
+}
+.app-shell .sync-danger p { margin: 0; max-width: 60ch; font-size: 11.5px; line-height: 1.8; color: #8a9184; }
+.app-shell .sync-danger .danger-outline {
+  flex-shrink: 0;
+  color: #a3503c; border-color: #e8d4cb; background: #fffefa;
+}
+.app-shell .sync-danger .danger-outline:hover:not(:disabled) { background: #fdf3ef; border-color: #dcb9ab; }
+.app-shell .sync-danger .danger-outline:disabled { opacity: .5; cursor: not-allowed; }
+.app-shell .sync-list .innovation-card { margin: 0; }
+/* 左边条按同步状态上色，扫一眼就知道哪几篇要处理 */
+.app-shell .sync-card { border-left: 3px solid #b6c6ab; }
+.app-shell .sync-card.synced { border-left-color: #8eaa7d; }
+.app-shell .sync-card.pending { border-left-color: #d8b469; }
+.app-shell .sync-card.conflict, .app-shell .sync-card.blocked { border-left-color: #c07a5f; }
+.app-shell .sync-card > p[role='alert'] { margin: 12px 0 0; font-size: 12px; line-height: 1.8; color: #96483a; overflow-wrap: anywhere; }
+/* 空状态不能用 .innovation-card：验收脚本按 .innovation-card 数量断言账号隔离 */
+.app-shell .sync-empty {
+  margin-top: 24px; padding: 56px 24px; text-align: center;
+  background: #fffefa; border: 1px dashed #d3ddc8; border-radius: 12px;
+}
+.app-shell .sync-empty h2 { margin: 0 0 10px; font: 400 24px/1.5 var(--font-editorial); color: #3f5039; letter-spacing: -.4px; }
+.app-shell .sync-empty p { margin: 0; font-size: 12.5px; line-height: 1.9; color: var(--workspace-secondary); }
+
+/* ── 同步中心：冲突对比 ── */
+.app-shell .conflict-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.app-shell .conflict-columns > div {
+  min-width: 0; max-height: 420px; overflow: auto; padding: 17px 18px;
+  background: #fbfcf9; border: 1px solid #e3e9dc; border-radius: 10px;
+ 
+}
+.app-shell .conflict-columns h3 {
+  margin: -17px -18px 13px; padding: 11px 18px;
+  background: #eef2e8; border-bottom: 1px solid #e0e7d8;
+  font: 600 10px/1 var(--font-editorial);
+  letter-spacing: 1.3px; text-transform: uppercase; color: #5c7551;
+}
+.app-shell .conflict-columns strong {
+  display: block; margin-bottom: 9px;
+  font: 600 14px/1.6 var(--font-editorial); color: #34472e; overflow-wrap: anywhere;
+}
+.app-shell .conflict-columns p { margin: 0; font-size: 12px; line-height: 1.85; color: var(--workspace-secondary); }
+.app-shell .conflict-columns .prose { font-size: 12.5px; line-height: 1.9; }
+
+/* ── 全局提示条：接入令牌，补上圆角 ── */
+.app-shell .error-banner {
+  margin: 14px 0; padding: 13px 17px;
+  background: #fbf1ea; border: 1px solid #edd8cd; border-left: 3px solid #c07a5f;
+  border-radius: 4px 10px 10px 4px;
+  color: #96483a; font-size: 12.5px; line-height: 1.8; overflow-wrap: anywhere;
+}
+.app-shell .error-banner a { color: #96483a; text-decoration: underline; }
+/* 只给正文里的行内链接上色；卡片标题链接保持墨色，由上面的规则决定 */
+.app-shell .innovation-page p a:not(.button) { color: var(--workspace-primary); }
+.app-shell .innovation-page p a:not(.button):hover { text-decoration: underline; }
+
+/* ── 响应式 ── */
+@media (max-width: 1180px) {
+  .app-shell .training-grid { grid-template-columns: minmax(0, 1fr) 248px; gap: 17px; }
+  .app-shell .innovation-stats > span { padding-left: 16px; }
+}
+@media (max-width: 1000px) {
+  .app-shell .training-grid { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .training-history { margin-top: 6px; }
+}
+@media (max-width: 850px) {
+  .app-shell .innovation-head { align-items: flex-start; gap: 16px; }
+  .app-shell .innovation-head-actions { width: 100%; }
+  .app-shell .innovation-head-actions > .button { flex: 1 1 auto; }
+  .app-shell .conflict-columns { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .innovation-card { padding: 19px; }
+  .app-shell .session-head { padding: 18px; }
+  .app-shell .setup-body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .app-shell .note-picker { max-height: 244px; }
+  .app-shell .innovation-stats { grid-auto-flow: row; grid-auto-columns: none; gap: 12px; padding: 16px 18px; }
+  .app-shell .innovation-stats > span { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 650px) {
+  .app-shell .innovation-head { margin-bottom: 19px; padding-bottom: 17px; }
+  .app-shell .innovation-head h1 { font-size: 27px; margin-top: 9px; }
+  .app-shell .innovation-head p:not([class]) { font-size: 12px; }
+  .app-shell .innovation-card { padding: 17px; border-radius: 11px; }
+  .app-shell .innovation-stats { font-size: 11px; gap: 10px; }
+  .app-shell .innovation-stats strong { font-size: 21px; }
+  .app-shell .innovation-actions { gap: 8px; }
+  .app-shell .innovation-actions > * { flex: 1 1 auto; }
+  .app-shell .session-head { padding: 16px; margin-bottom: 18px; }
+  .app-shell .session-head .innovation-card-heading h2 { font-size: 17px; }
+  .app-shell .setup-head { padding: 15px 17px; gap: 10px; }
+  .app-shell .setup-head h2 { font-size: 15px; }
+  .app-shell .setup-steps { gap: 7px; font-size: 10px; }
+  .app-shell .setup-steps li { gap: 6px; }
+  .app-shell .setup-steps li::before { width: 16px; height: 16px; }
+  .app-shell .setup-body { padding: 17px; gap: 16px; }
+  .app-shell .note-picker { max-height: 216px; gap: 5px; }
+  .app-shell .note-option { padding: 10px 11px; gap: 8px; }
+  .app-shell .note-option-title { font-size: 12.5px; }
+  .app-shell .setup-picker-empty { padding: 24px 14px; font-size: 12px; }
+  .app-shell .sync-group { margin-top: 21px; }
+  .app-shell .sync-group-title { font-size: 9px; letter-spacing: 1.2px; }
+  .app-shell .sync-ok { padding: 12px 14px; font-size: 12px; margin-top: 18px; }
+  .app-shell .sync-settled > summary { padding: 12px 15px; font-size: 11.5px; }
+  .app-shell .sync-settled-list > li { padding: 8px 15px; }
+  .app-shell .sync-settled-list a { font-size: 12px; }
+  .app-shell .sync-danger { margin-top: 24px; padding: 16px 17px; gap: 12px; }
+  .app-shell .sync-danger > div { flex: 1 1 100%; }
+  .app-shell .sync-danger p { font-size: 11px; }
+  .app-shell .training-transcript { padding-left: 18px; }
+  .app-shell .training-transcript::before { left: 3px; top: 18px; bottom: 18px; }
+  .app-shell .training-transcript .training-turn::before { left: -18px; top: 20px; width: 7px; height: 7px; }
+  .app-shell .training-turn { padding: 15px 16px; font-size: 12.5px; }
+  .app-shell .training-answer { min-height: 150px; font-size: 16px; padding: 13px 14px; }
+  .app-shell .training-report h2 { font-size: 18px; }
+  .app-shell .sync-empty { padding: 40px 18px; margin-top: 19px; }
+  .app-shell .sync-empty h2 { font-size: 21px; }
+  .app-shell .conflict-columns > div { max-height: 320px; padding: 15px; }
+  .app-shell .conflict-columns h3 { margin: -15px -15px 11px; padding: 10px 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .innovation-card, .app-shell .training-history button,
+  .app-shell .training-answer, .app-shell .innovation-page select,
+  .app-shell .session-progress > i { transition: none !important; }
+  .app-shell .training-history button:hover:not(:disabled) { transform: none; }
+}

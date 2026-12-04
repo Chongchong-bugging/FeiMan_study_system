@@ -1,4 +1,11 @@
 node_modules/
+.npm-cache/
 dist/
 .env.local
 *.log
+dist-electron/
+release/
+.electron-cache/
+.builder-cache/
+.esbuild-tmp/
+qa/

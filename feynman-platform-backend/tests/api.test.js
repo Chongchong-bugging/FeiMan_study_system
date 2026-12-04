@@ -3,13 +3,19 @@ const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const ragTestDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'feynman-api-rag-'));
+process.env.RAG_STORE_PATH = ragTestDirectory;
+process.on('exit', () => fs.rmSync(ragTestDirectory, { recursive: true, force: true }));
 
 process.env.JWT_SECRET = 'test-secret-at-least-32-characters-long';
 const User = require('../models/User');
 const KnowledgePoint = require('../models/KnowledgePoint');
 const app = require('../index');
 
-test('第五次课 API：跨域、注册、JWT 认证与知识点 CRUD', async t => {
+test('第六次课 API：跨域、注册、JWT 认证与知识点 CRUD', async t => {
   const users = [];
   const points = [];
   let databaseState = 1;
@@ -121,11 +127,12 @@ test('第五次课 API：跨域、注册、JWT 认证与知识点 CRUD', async t
     });
 
     await t.test('创建、列表、详情、更新和删除', async () => {
-      const created = await request('POST', '/api/knowledge-points', { title: ' JWT ', content: '# JWT' }, token);
+      const created = await request('POST', '/api/knowledge-points', { title: ' JWT ', content: '# JWT', contentFormat: 'markdown' }, token);
       assert.equal(created.status, 201);
       const item = await created.json();
       pointId = item._id;
       assert.equal(item.title, 'JWT');
+      assert.equal(item.contentFormat, 'markdown');
       assert.equal(item.status, 'not_started');
       assert.equal(item.reviewList, false);
       assert.equal(item.user, users[0].id);
@@ -138,10 +145,12 @@ test('第五次课 API：跨域、注册、JWT 认证与知识点 CRUD', async t
       assert.equal((await detail.json()).content, '# JWT');
 
       const updated = await request('PUT', `/api/knowledge-points/${pointId}`,
-        { status: 'mastered', reviewList: true, title: 'JWT 认证' }, token);
+        { status: 'mastered', reviewList: true, title: 'JWT 认证', contentFormat: 'html', content: '<p>JWT 认证</p>' }, token);
       assert.equal(updated.status, 200);
       assert.equal((await updated.json()).status, 'mastered');
       assert.equal(points[0].title, 'JWT 认证');
+      assert.equal(points[0].contentFormat, 'html');
+      assert.equal(points[0].content, '<p>JWT 认证</p>');
 
       const deleted = await request('DELETE', `/api/knowledge-points/${pointId}`, undefined, token);
       assert.equal(deleted.status, 200);
@@ -164,7 +173,7 @@ test('第五次课 API：跨域、注册、JWT 认证与知识点 CRUD', async t
     });
 
     await t.test('无效输入、ID 和数据库不可用返回合适状态', async () => {
-      for (const body of [{}, { title: ' ', content: '内容' }, { title: 'A', content: 'B', status: 'invalid' }]) {
+      for (const body of [{}, { title: ' ', content: '内容' }, { title: 'A', content: 'B', status: 'invalid' }, { title: 'A', content: 'B', contentFormat: 'invalid' }]) {
         assert.equal((await request('POST', '/api/knowledge-points', body, token)).status, 400);
       }
       assert.equal((await request('PUT', `/api/knowledge-points/${pointId}`, { reviewList: 'yes' }, token)).status, 400);
